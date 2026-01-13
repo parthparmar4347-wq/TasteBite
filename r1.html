@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TasteBite - Discover Recipes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        /* --- RESET & VARIABLES --- */
+        :root {
+            --font-main: 'Inter', sans-serif;
+            --color-black: #1a1a1a;
+            --color-gray: #666666;
+            --color-light-gray: #f5f5f5;
+            --radius-btn: 50px;
+            --radius-card: 20px;
+            --strength-weak: #ff4d4d;
+            --strength-medium: #ffca28;
+            --strength-strong: #00e676;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-main); color: var(--color-black); background-color: #fff; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* --- NAVBAR --- */
+        nav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1.2rem 4rem; background: #fff; position: sticky; top: 0; z-index: 100;
+        }
+        .nav-left { display: flex; align-items: center; gap: 3rem; }
+        .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { color: var(--color-gray); font-weight: 500; font-size: 0.95rem; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--color-black); }
+
+        .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+        .search-bar {
+            background: var(--color-light-gray); padding: 0.6rem 1rem; border-radius: 8px;
+            display: flex; align-items: center; gap: 0.5rem; width: 250px;
+        }
+        .search-bar input { border: none; background: transparent; outline: none; width: 100%; font-family: inherit; }
+        .nav-icons { display: flex; gap: 1rem; align-items: center; }
+
+        .avatar {
+            width: 35px; height: 35px;
+            background-color: #f0f0f0; color: #888;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; cursor: pointer; transition: background-color 0.2s;
+        }
+        .avatar:hover { background-color: #e0e0e0; }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            background: linear-gradient(120deg, #fff6d9 0%, #ffffff 50%, #e6e6ff 100%);
+            padding: 6rem 2rem; text-align: center;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .hero h1 { font-size: 3.5rem; font-weight: 700; margin-bottom: 1rem; letter-spacing: -1px; }
+        .highlight-love {
+            background:linear-gradient(90deg,#ff7e5f,#feb47b);
+            -webkit-background-clip: text; -webkit-text-fill-color:transparent;
+        }
+        .hero p { color: var(--color-gray); font-size: 1.1rem; max-width: 600px; margin-bottom: 2.5rem; line-height: 1.6; }
+        
+        .hero-buttons { display: flex; gap: 1rem; }
+        .btn {
+            padding: 0.8rem 1.8rem; border-radius: var(--radius-btn); font-weight: 600;
+            display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: transform 0.2s; border: none; font-size: 1rem;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background-color: #1a1a1a; color: white; border: 1px solid #1a1a1a; }
+        .btn-secondary { background-color: white; color: #1a1a1a; border: 1px solid #e0e0e0; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        /* --- CATEGORIES SECTION --- */
+        .categories { padding: 4rem 4rem; }
+        .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; }
+        .section-header h2 { font-size: 1.5rem; font-weight: 700; }
+        .view-all { color: var(--color-gray); font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+        
+        .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1.5rem; }
+        .card {
+            padding: 1.5rem; border-radius: var(--radius-card); cursor: pointer;
+            transition: transform 0.2s; display: flex; flex-direction: column; gap: 0.8rem;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card-icon {
+            width: 45px; height: 45px; background: rgba(255,255,255,0.6);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+        }
+        .card-title { font-weight: 700; font-size: 1.1rem; }
+        .card-count { font-size: 0.85rem; color: var(--color-gray); }
+
+        .bg-italian { background-color: #ffe8d6; }
+        .bg-asian { background-color: #ffe5e5; }
+        .bg-healthy { background-color: #e0f7ea; }
+        .bg-desserts { background-color: #fff9c4; }
+        .bg-mexican { background-color: #e3f2fd; }
+        .bg-quick { background-color: #f3e5f5; }
+
+        /* --- MODAL STYLES --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+            z-index: 1000; display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: white; width: 100%; max-width: 500px; padding: 2rem;
+            border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-height: 90vh; overflow-y: auto; position: relative;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-header h2 { font-size: 1.5rem; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--color-gray); }
+
+        /* Form Elements */
+        .form-row { display: flex; gap: 1rem; }
+        .input-group { margin-bottom: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; }
+        .input-group label { font-size: 0.9rem; font-weight: 600; color: #333; }
+        .input-group input {
+            padding: 0.8rem 1rem; border: 1px solid #e0e0e0; border-radius: 8px;
+            font-family: inherit; font-size: 0.95rem; outline: none; transition: border-color 0.2s; width: 100%;
+        }
+        .input-group input:focus { border-color: #1a1a1a; }
+
+        /* Password Strength Indicators */
+        .password-wrapper { position: relative; }
+        .toggle-password {
+            position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+            cursor: pointer; color: var(--color-gray);
+        }
+        .password-strength { display: flex; gap: 5px; margin-top: 5px; height: 4px; }
+        .password-strength span { flex: 1; background: #eee; border-radius: 2px; transition: background 0.3s ease; }
+        
+        .strength-weak .password-strength span:nth-child(1) { background: var(--strength-weak); }
+        .strength-medium .password-strength span:nth-child(1),
+        .strength-medium .password-strength span:nth-child(2) { background: var(--strength-medium); }
+        .strength-strong .password-strength span:nth-child(1),
+        .strength-strong .password-strength span:nth-child(2),
+        .strength-strong .password-strength span:nth-child(3) { background: var(--strength-strong); }
+        .strength-super .password-strength span { background: var(--strength-strong); }
+
+        .hint { font-size: 0.75rem; color: var(--color-gray); margin-top: 5px; }
+
+        /* Dietary Chips */
+        .chips-container { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .chip {
+            background: white; border: 1px solid #e0e0e0; padding: 0.5rem 1rem;
+            border-radius: 20px; cursor: pointer; font-family: inherit; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+        }
+        .chip:hover { background: #f9f9f9; }
+        .chip.selected { border-color: #1a1a1a; background: #1a1a1a; color: white; }
+
+        /* Footer */
+        .checkbox-group { display: flex; align-items: flex-start; gap: 10px; font-size: 0.9rem; margin-bottom: 1.5rem; }
+        .checkbox-group input { margin-top: 3px; }
+        .btn-block { width: 100%; justify-content: center; margin-top: 0.5rem; }
+        
+        .auth-footer { text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--color-gray); }
+        .auth-footer span { color: #1a1a1a; font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            nav { padding: 1rem; flex-direction: column; gap: 1rem; }
+            .nav-left { flex-direction: column; gap: 1rem; }
+            .hero h1 { font-size: 2.5rem; }
+            .categories { padding: 2rem 1rem; }
+            .hero-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-left">
+            <div class="logo">TasteBite</div>
+            <ul class="nav-links">
+                <li><a href="#">Discover</a></li>
+                <li><a href="#">Categories</a></li>
+                <li><a href="#">Collections</a></li>
+            </ul>
+        </div>
+        <div class="nav-right">
+            <div class="search-bar">
+                <i class="ri-search-line" style="color: #999;"></i>
+                <input type="text" placeholder="Search recipes...">
+            </div>
+            <div class="nav-icons">
+                <i class="ri-heart-line" style="font-size: 1.2rem; cursor: pointer; color: #1a1a1a;"></i>
+                <a href="signup.html" class="avatar" aria-label="Sign up">
+                    <i class="ri-user-3-line"></i>
+                </a>
+
+
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>Discover recipes you'll <span class="highlight-love">love</span></h1>
+        <p>Personalized recipe recommendations based on your taste, dietary preferences, and cooking skills.</p>
+        <div class="hero-buttons">
+            <button class="btn btn-primary"><i class="ri-sparkling-2-line"></i> Get Recommendations</button>
+            <button class="btn btn-secondary"><i class="ri-play-circle-line"></i> Watch how it works</button>
+        </div>
+    </header>
+
+    <section class="categories">
+        <div class="section-header">
+            <h2>Browse by Category</h2>
+            <a href="#" class="view-all">View all <i class="ri-arrow-right-line"></i></a>
+        </div>
+        <div class="category-grid">
+            <div class="card bg-italian"><div class="card-icon">🍝</div><div><div class="card-title">Italian</div><div class="card-count">324 recipes</div></div></div>
+            <div class="card bg-asian"><div class="card-icon">🍜</div><div><div class="card-title">Asian</div><div class="card-count">512 recipes</div></div></div>
+            <div class="card bg-healthy"><div class="card-icon">🥗</div><div><div class="card-title">Healthy</div><div class="card-count">289 recipes</div></div></div>
+            <div class="card bg-desserts"><div class="card-icon">🍰</div><div><div class="card-title">Desserts</div><div class="card-count">186 recipes</div></div></div>
+            <div class="card bg-mexican"><div class="card-icon">🌮</div><div><div class="card-title">Mexican</div><div class="card-count">143 recipes</div></div></div>
+            <div class="card bg-quick"><div class="card-icon">⚡</div><div><div class="card-title">Quick</div><div class="card-count">267 recipes</div></div></div>
+        </div>
+    </section>
+</body>
+</html>
